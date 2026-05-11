@@ -9,9 +9,10 @@ import { Button } from "../components/button";
 import { Card } from "../components/card";
 import { Navbar } from "../components/navbar";
 import { Footer } from "../components/footer";
+import { User } from "@supabase/supabase-js";
 
 export default function Home() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isLoadingSession, setIsLoadingSession] = useState(true);
   const router = useRouter();
 
@@ -44,23 +45,15 @@ export default function Home() {
               <div className="flex flex-col gap-4">
                 {isLoadingSession ? (
                   <div className="h-12 w-48 animate-pulse rounded-md bg-white/10"></div>
-                ) : user ? (
-                  <>
-                    <Button onClick={() => router.push("/ranking")} className="w-fit">
-                      Acessar minha conta
-                    </Button>
-                    <p className="max-w-sm text-sm text-content-secondary">
-                      Você já está logado. Continue a caçada!
-                    </p>
-                  </>
-                ) : (
+                ) : !user ? (
                   <>
                     <LoginButton />
                     <p className="max-w-sm text-sm text-content-secondary">
                       Faça login com sua conta Google para começar a caçada e acompanhar sua pontuação em tempo real.
                     </p>
                   </>
-                )}
+                ) : (<></>)
+                }
               </div>
             </div>
 
