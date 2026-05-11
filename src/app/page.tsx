@@ -1,42 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "../utils/supabase/client";
 
+import { LoginButton } from '../components/loginButton';
 import { Button } from "../components/button";
 import { Card } from "../components/card";
 import { Navbar } from "../components/navbar";
 import { Footer } from "../components/footer";
-import { createClient } from "../utils/supabase/client";
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [user, setUser] = useState<any>(null);
+  const [isLoadingSession, setIsLoadingSession] = useState(true);
+  const router = useRouter();
 
-  const handleGoogleLogin = async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-
+  useEffect(() => {
     const supabase = createClient();
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/ranking`,
-      },
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+      setIsLoadingSession(false);
     });
-
-    if (error) {
-      setErrorMessage("Não foi possível iniciar o login com Google.");
-      setIsLoading(false);
-      return;
-    }
-
-    if (data.url) {
-      window.location.assign(data.url);
-      return;
-    }
-
-    setIsLoading(false);
-  };
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col bg-background-primary">
@@ -57,25 +42,26 @@ export default function Home() {
               </div>
 
               <div className="flex flex-col gap-4">
-                <Button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  disabled={isLoading}
-                  className="w-fit"
-                >
-                  {isLoading ? "Conectando..." : "Entrar com Google"}
-                </Button>
-
-                <p className="max-w-sm text-sm text-content-secondary">
-                  Faça login com sua conta Google para começar a caçada e acompanhar sua pontuação em tempo real.
-                </p>
+                {isLoadingSession ? (
+                  <div className="h-12 w-48 animate-pulse rounded-md bg-white/10"></div>
+                ) : user ? (
+                  <>
+                    <Button onClick={() => router.push("/ranking")} className="w-fit">
+                      Acessar minha conta
+                    </Button>
+                    <p className="max-w-sm text-sm text-content-secondary">
+                      Você já está logado. Continue a caçada!
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <LoginButton />
+                    <p className="max-w-sm text-sm text-content-secondary">
+                      Faça login com sua conta Google para começar a caçada e acompanhar sua pontuação em tempo real.
+                    </p>
+                  </>
+                )}
               </div>
-
-              {errorMessage && (
-                <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3">
-                  <p className="text-sm text-red-400">{errorMessage}</p>
-                </div>
-              )}
             </div>
 
             <Card className="border border-outline-primary/30 bg-background-secondary p-8 shadow-2xl shadow-black/20">
