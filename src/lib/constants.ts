@@ -5,6 +5,8 @@
  */
 export const ADMIN_EMAILS = [
   'oliveiradouglas1412@gmail.com',
+    'marcos.chgs@usp.br',
+  'enzobmattos@usp.br',
   // Adiciona novos emails aqui
 ];
 
