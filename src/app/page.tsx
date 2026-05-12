@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "../utils/supabase/client";
 
-import { LoginButton } from '../components/loginButton';
+import LoginButton from '../components/loginButton';
 import { Button } from "../components/button";
 import { Card } from "../components/card";
 import { Navbar } from "../components/navbar";
