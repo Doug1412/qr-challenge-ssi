@@ -3,32 +3,24 @@ import { redirect } from 'next/navigation';
 import { Card } from '@/components/card';
 import { ToggleClient } from './toggle-client';
 import { cookies } from 'next/headers'
+import { ADMIN_EMAILS, GAME_STATE_ID } from '@/lib/constants'; // Importação aqui
 import { Navbar } from '@/components/navbar';
 import { Footer } from "@/components/footer";
 
-const ADMIN_EMAILS = ['etec.douglas.eduardo@gmail.com']; // Replace with your actual admin email
-
 export default async function AdminDashboardPage() {
-  const cookieStore = await cookies()
-  const supabase = await createClient(cookieStore);
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
 
-  // 1. Authenticate User
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (authError || !user) {
-    redirect(`/?returnUrl=/admin`);
+  if (!user || !user.email || !ADMIN_EMAILS.includes(user.email)) {
+    redirect('/ranking');
   }
 
-  // 2. Authorize Admin
-  if (!user.email || !ADMIN_EMAILS.includes(user.email)) {
-    redirect('/ranking'); // Kick unauthorized users to the ranking
-  }
-
-  // 3. Fetch current game state
   const { data: gameState } = await supabase
     .from('game_state')
     .select('is_active')
-    .limit(1)
+    .eq('id', GAME_STATE_ID)
     .single();
 
   const isActive = gameState?.is_active ?? false;
